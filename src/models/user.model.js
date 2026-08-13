@@ -38,7 +38,7 @@ const userModel = new Schema(
     },
     watchHistory: [
       {
-        type: mongoose.Types.ObjectId(),
+        type: mongoose.Types.ObjectId,
         ref: "Video",
       },
     ],

@@ -3,6 +3,7 @@ import chalk from "chalk";
 import fs from "fs";
 
 export const uploadOnCloudinary = async function (localFilePath) {
+  if(!localFilePath) return null;
   cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
