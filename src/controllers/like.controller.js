@@ -106,7 +106,7 @@ const getLikedVideos = asyncHandler(async (req, res) => {
   })
     .populate({
       path: "video",
-      select: "title thumbnail duration video owner",
+      select: "title thumbnail duration videoFile owner",
       populate: {
         path: "owner",
         select: "username email avatar",
