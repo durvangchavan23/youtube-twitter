@@ -35,9 +35,6 @@ build/
 .parcel-cache/
 .next/
 
-# Temporary files
-tmp/
-temp/
 
 # OS generated files
 .DS_Store
