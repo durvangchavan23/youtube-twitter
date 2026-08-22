@@ -1,10 +1,24 @@
+import mongoose from "mongoose";
+import { Comment } from "../models/comment.model.js";
 import { Like } from "../models/like.model.js";
+import { Tweet } from "../models/tweet.model.js";
+import { Video } from "../models/video.model.js";
+import { ApiError } from "../utility/apiError.js";
 import { ApiResponse } from "../utility/apiResponse.js";
 import { asyncHandler } from "../utility/asyncHandler.js";
 
 const toggleVideoLike = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
-  //TODO: toggle like on video
+
+  if (!mongoose.Types.ObjectId.isValid(videoId)) {
+    throw new ApiError(400, "Invalid video id!");
+  }
+
+  const video = await Video.exists({ _id: videoId });
+
+  if (!video) {
+    throw new ApiError(404, "Video not found!");
+  }
 
   const like = await Like.findOneAndDelete({
     video: videoId,
@@ -36,7 +50,16 @@ const toggleVideoLike = asyncHandler(async (req, res) => {
 
 const toggleCommentLike = asyncHandler(async (req, res) => {
   const { commentId } = req.params;
-  //TODO: toggle like on comment
+
+  if (!mongoose.Types.ObjectId.isValid(commentId)) {
+    throw new ApiError(400, "Invalid comment id!");
+  }
+
+  const comment = await Comment.exists({ _id: commentId });
+
+  if (!comment) {
+    throw new ApiError(404, "Comment does not exit!");
+  }
 
   const like = await Like.findOneAndDelete({
     comment: commentId,
@@ -68,7 +91,16 @@ const toggleCommentLike = asyncHandler(async (req, res) => {
 
 const toggleTweetLike = asyncHandler(async (req, res) => {
   const { tweetId } = req.params;
-  //TODO: toggle like on tweet
+
+  if (!mongoose.Types.ObjectId.isValid(tweetId)) {
+    throw new ApiError(400, "Invalid tweet id!");
+  }
+
+  const tweet = await Tweet.exists({ _id: tweetId });
+
+  if (!tweet) {
+    throw new ApiError(404, "Tweet does not exit!");
+  }
 
   const like = await Like.findOneAndDelete({
     tweet: tweetId,
@@ -99,7 +131,6 @@ const toggleTweetLike = asyncHandler(async (req, res) => {
 });
 
 const getLikedVideos = asyncHandler(async (req, res) => {
-  //TODO: get all liked videos
   const likedVideos = await Like.find({
     likedBy: req.user._id,
     video: { $ne: null },

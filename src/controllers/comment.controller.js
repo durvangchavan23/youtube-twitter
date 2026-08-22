@@ -13,11 +13,11 @@ const getVideoComments = asyncHandler(async (req, res) => {
   let skip = (pages - 1) * limits;
 
   const comments = await Comment.find({ video: videoId })
-    .select("content owner createdAt")
+    .select("_id content owner createdAt")
     .sort({ createdAt: -1 })
     .skip(skip)
     .limit(limits)
-    .populate("owner", "username email avatar coverImage");
+    .populate("owner", "username email avatar");
 
   return res
     .status(200)
