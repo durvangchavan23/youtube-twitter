@@ -58,7 +58,7 @@ const toggleCommentLike = asyncHandler(async (req, res) => {
   const comment = await Comment.exists({ _id: commentId });
 
   if (!comment) {
-    throw new ApiError(404, "Comment does not exit!");
+    throw new ApiError(404, "Comment does not exist!");
   }
 
   const like = await Like.findOneAndDelete({
@@ -99,7 +99,7 @@ const toggleTweetLike = asyncHandler(async (req, res) => {
   const tweet = await Tweet.exists({ _id: tweetId });
 
   if (!tweet) {
-    throw new ApiError(404, "Tweet does not exit!");
+    throw new ApiError(404, "Tweet does not exist!");
   }
 
   const like = await Like.findOneAndDelete({

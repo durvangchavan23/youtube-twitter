@@ -15,12 +15,14 @@ const userModel = new Schema(
       trim: true,
       lowercase: true,
       index: true,
+      unique: true
     },
     email: {
       type: String,
       required: true,
       lowercase: true,
       trim: true,
+      unique: true
     },
     password: {
       type: String,
@@ -66,7 +68,7 @@ userModel.methods.generateAccessToken = function () {
     },
     process.env.ACCESS_TOKEN_SECRET,
     {
-      expired: process.env.ACCESS_TOKEN_EXPIRY,
+      expiresIn: process.env.ACCESS_TOKEN_EXPIRY,
     },
   );
 };

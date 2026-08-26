@@ -32,7 +32,7 @@ const generateAccessAndRefreshToken = async function (userId) {
 };
 
 export const signUp = asyncHandler(async (req, res) => {
-  const { fullName, username, email, password } = req.body();
+  const { fullName, username, email, password } = req.body;
 
   if (
     [fullName, username, email, password].some((field) => field?.trim() === "")
@@ -53,6 +53,10 @@ export const signUp = asyncHandler(async (req, res) => {
 
   const avatarLocalPath = req.files?.avatar?.[0].path;
   let coverImagePath = null;
+
+  if (!avatarLocalPath) {
+    throw new ApiError(400, "Avatar is required!");
+  }
 
   const avatar = await uploadOnCloudinary(avatarLocalPath);
   if (!avatar.url) {
@@ -82,8 +86,8 @@ export const signUp = asyncHandler(async (req, res) => {
 
   const createdUser = newUser.toObject();
 
-  delete newUser.password;
-  delete newUser.refreshToken;
+  delete createdUser.password;
+  delete createdUser.refreshToken;
 
   return res
     .status(201)
@@ -315,6 +319,10 @@ export const updateCoverImage = asyncHandler(async (req, res) => {
   }
 
   const coverImage = await uploadOnCloudinary(coverImageLocalPath);
+
+  if (coverImage) {
+    throw new ApiError(400, "Failed to upload on cloudinary!");
+  }
 
   user.coverImage = coverImage.url;
 

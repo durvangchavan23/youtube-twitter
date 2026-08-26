@@ -12,7 +12,9 @@ const createPlaylist = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Playlist name is required!");
   }
 
-  //TODO: create playlist
+  if (!description?.trim()) {
+    throw new ApiError(400, "Playlist description is required!");
+  }
 
   const playlist = await Playlist.findOne({
     name: name.toLowerCase().trim(),
@@ -47,9 +49,9 @@ const getUserPlaylists = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Invalid user id!");
   }
 
-  const playlists = await Playlist.find({ owner: userId }).select(
-    "-description -videos",
-  );
+  const playlists = await Playlist.find({ owner: userId })
+    .select("-description -videos")
+    .sort({ createdAt: -1 });
 
   return res
     .status(200)
@@ -71,7 +73,7 @@ const getPlaylistById = asyncHandler(async (req, res) => {
     .populate("owner", "username email avatar")
     .populate({
       path: "videos",
-      select: "title thumbnail video description duration owner",
+      select: "title thumbnail videoFile description duration owner",
       populate: {
         path: "owner",
         select: "username email avatar",
@@ -116,13 +118,15 @@ const addVideoToPlaylist = asyncHandler(async (req, res) => {
     throw new ApiError(403, "You are not authorized to modify this playlist!");
   }
 
-  const video = await Video.exists({ _id: videoId });
+  const video = await Video.exists({ _id: videoId, isPublished: true });
 
   if (!video) {
     throw new ApiError(404, "Video not found!");
   }
 
-  const existingVideo = playlist.videos.find((id) => id.toString() === videoId);
+  const existingVideo = playlist.videos.find(
+    (id) => id.toString() === videoId.toString(),
+  );
 
   if (existingVideo) {
     throw new ApiError(400, "Video already exists in the playlist!");
@@ -206,14 +210,19 @@ const deletePlaylist = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Invalid playlist id!");
   }
 
-  const playlist = await Playlist.findOneAndDelete({
+  const playlist = await Playlist.findOne({
     _id: playlistId,
-    owner: req.user._id,
   });
 
   if (!playlist) {
     throw new ApiError(404, "Playlist not found!");
   }
+
+  if (playlist.owner.toString() !== req.user._id.toString()) {
+    throw new ApiError(403, "You are not authorized to modify this playlist!");
+  }
+
+  await playlist.deleteOne();
 
   return res
     .status(200)
